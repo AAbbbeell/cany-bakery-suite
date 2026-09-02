@@ -50,7 +50,7 @@ export function Navbar() {
               <Link
                 key={l.to}
                 to={l.to}
-                search={l.to === "/shop" ? { q: "", category: "", sort: "featured" } : undefined}
+                search={l.to === "/shop" ? { q: "", category: "", sort: "featured" } : {}}
                 className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
                 activeProps={{ className: "text-foreground" }}
                 activeOptions={{ exact: l.to === "/" }}
@@ -144,7 +144,7 @@ export function Navbar() {
               <li key={l.to}>
                 <Link
                   to={l.to}
-                  search={l.to === "/shop" ? { q: "", category: "", sort: "featured" } : undefined}
+                  search={l.to === "/shop" ? { q: "", category: "", sort: "featured" } : {}}
                   onClick={() => setMenuOpen(false)}
                   className="block py-3 text-sm font-medium"
                 >

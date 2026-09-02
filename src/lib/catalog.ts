@@ -31,8 +31,32 @@ export type Product = {
   createdAt: string;
 };
 
-const img = (q: string, i = 1) =>
-  `https://images.unsplash.com/${q}?auto=format&fit=crop&w=1200&q=80&ixid=${i}`;
+import catProduction from "@/assets/cat-production.jpg";
+import catTools from "@/assets/cat-tools.jpg";
+import catDecoration from "@/assets/cat-decoration.jpg";
+import catPackaging from "@/assets/cat-packaging.jpg";
+import catCommercial from "@/assets/cat-commercial.jpg";
+import catAccessories from "@/assets/cat-accessories.jpg";
+
+const assets: Record<string, string> = {
+  "photo-1556910103-1c02745aae4d": catProduction,
+  "photo-1584990347449-a40b8d7d9b1d": catTools,
+  "photo-1519340241574-2cec6aef0c01": catDecoration,
+  "photo-1607083206968-13611e3d76db": catPackaging,
+  "photo-1509440159596-0249088772ff": catCommercial,
+  "photo-1578985545062-69928b1d9587": catAccessories,
+};
+
+const categoryImages: Record<string, string> = {
+  "production-equipment": catProduction,
+  "baking-tools": catTools,
+  "decoration-finishing": catDecoration,
+  packaging: catPackaging,
+  "commercial-equipment": catCommercial,
+  accessories: catAccessories,
+};
+
+const img = (q: string, _i = 1) => assets[q] ?? catProduction;
 
 export const categories: Category[] = [
   {
@@ -91,7 +115,7 @@ const P = (p: Partial<Product> & Pick<Product, "id" | "name" | "categorySlug" | 
   shortDescription: "Professional-grade equipment selected for serious bakers.",
   description:
     "Built for consistent daily production, this piece is selected by CANY for reliability, serviceability and long working life in busy bakery environments.",
-  images: [img("photo-1556910103-1c02745aae4d")],
+  images: [categoryImages[p.categorySlug] ?? catProduction],
   specs: [],
   included: ["Main unit", "User manual", "CANY warranty card"],
   createdAt: "2026-01-01",

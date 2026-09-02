@@ -98,7 +98,7 @@ function FooterCol({ title, items }: { title: string; items: Item[] }) {
           <li key={i.label}>
             <Link
               to={i.to}
-              params={i.params}
+              params={i.params ?? {}}
               className="text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
               {i.label}
