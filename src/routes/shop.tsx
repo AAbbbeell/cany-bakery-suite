@@ -8,9 +8,9 @@ type ShopSearch = { q: string; category: string; sort: string };
 
 export const Route = createFileRoute("/shop")({
   validateSearch: (search: Record<string, unknown>): ShopSearch => ({
-    q: typeof search.q === "string" ? search.q : "",
-    category: typeof search.category === "string" ? search.category : "",
-    sort: typeof search.sort === "string" ? search.sort : "featured",
+    q: typeof search["q"] === "string" ? search["q"] : "",
+    category: typeof search["category"] === "string" ? search["category"] : "",
+    sort: typeof search["sort"] === "string" ? search["sort"] : "featured",
   }),
   head: () => ({
     meta: [
