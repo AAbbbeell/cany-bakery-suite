@@ -115,7 +115,7 @@ const P = (p: Partial<Product> & Pick<Product, "id" | "name" | "categorySlug" | 
   shortDescription: "Professional-grade equipment selected for serious bakers.",
   description:
     "Built for consistent daily production, this piece is selected by CANY for reliability, serviceability and long working life in busy bakery environments.",
-  images: [img("photo-1556910103-1c02745aae4d")],
+  images: [categoryImages[p.categorySlug] ?? catProduction],
   specs: [],
   included: ["Main unit", "User manual", "CANY warranty card"],
   createdAt: "2026-01-01",
