@@ -1,6 +1,7 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Button } from "@/components/ui/button";
 import { effectivePrice, formatNaira, products } from "@/lib/catalog";
 import { useCart } from "@/store/cart";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -18,22 +19,24 @@ export const Route = createFileRoute("/checkout")({
   component: Checkout,
 });
 
+const defaultDeliveryOption = { id: "standard", label: "Standard delivery (3–7 days)", fee: 15000 } as const;
 const deliveryOptions = [
-  { id: "standard", label: "Standard delivery (3–7 days)", fee: 15000 },
+  defaultDeliveryOption,
   { id: "express", label: "Express delivery (1–2 days)", fee: 35000 },
   { id: "pickup", label: "Pick up at CANY warehouse", fee: 0 },
 ];
+type DeliveryOption = (typeof deliveryOptions)[number];
 
 function Checkout() {
-  const { lines, clear } = useCart();
+  const lines = useCart((state) => state.lines);
   const hydrated = useHydrated();
-  const navigate = useNavigate();
-  const [delivery, setDelivery] = useState(deliveryOptions[0]!);
-  const [submitting, setSubmitting] = useState(false);
+  const [delivery, setDelivery] = useState<DeliveryOption>(defaultDeliveryOption);
 
   const items = lines
-    .map((l) => ({ quantity: l.quantity, product: products.find((p) => p.id === l.productId)! }))
-    .filter((i) => i.product);
+    .flatMap((line) => {
+      const product = products.find((item) => item.id === line.productId);
+      return product ? [{ quantity: line.quantity, product }] : [];
+    });
   const subtotal = items.reduce((n, i) => n + effectivePrice(i.product) * i.quantity, 0);
   const total = subtotal + delivery.fee;
 
@@ -45,19 +48,15 @@ function Checkout() {
       </div>
     );
 
-  const submit = (e: React.FormEvent) => {
+  const preventUnconfirmedPayment = (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitting(true);
-    const orderNumber = `CANY-${10000 + Math.floor(Math.random() * 9000)}`;
-    clear();
-    navigate({ to: "/order-confirmed", search: { order: orderNumber } });
   };
 
   return (
     <div className="container-cany py-12">
       <h1 className="text-4xl font-semibold md:text-5xl">Checkout</h1>
 
-      <form onSubmit={submit} className="mt-10 grid gap-10 lg:grid-cols-[1fr_22rem]">
+      <form onSubmit={preventUnconfirmedPayment} className="mt-10 grid gap-10 lg:grid-cols-[1fr_22rem]">
         <div className="space-y-10">
           <Section title="Customer Information">
             <Field id="name" label="Full name" />
@@ -97,8 +96,7 @@ function Checkout() {
 
           <Section title="Payment">
             <p className="col-span-full text-sm text-muted-foreground">
-              Payment is processed securely. Paystack and Flutterwave can be connected to take live card, transfer
-              and USSD payments — order totals are always calculated server-side.
+              Paystack is connected in test mode. Checkout will activate once your account currency is confirmed.
             </p>
           </Section>
         </div>
@@ -129,12 +127,9 @@ function Checkout() {
               <dd>{formatNaira(total)}</dd>
             </div>
           </dl>
-          <button
-            disabled={submitting}
-            className="mt-6 w-full rounded-md bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90 disabled:opacity-50"
-          >
-            {submitting ? "Placing order…" : "Place Order"}
-          </button>
+          <Button type="submit" disabled className="mt-6 h-auto w-full py-3">
+            Pay with Paystack
+          </Button>
         </aside>
       </form>
     </div>
