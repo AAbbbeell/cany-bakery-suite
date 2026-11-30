@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { categories, effectivePrice, formatNaira, products } from "@/lib/catalog";
+import { useProtectedRoute } from "@/hooks/use-protected-route";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({
@@ -25,7 +26,7 @@ const orders = [
 ];
 
 const customers = [
-  { name: "Abel E.", email: "abel@example.com", phone: "+234 800 000 0000", orders: 6, spend: 2150000, joined: "Mar 2026" },
+  { name: "Abel E.", email: "emekuabel@example.com", phone: "+234 800 000 0000", orders: 6, spend: 2150000, joined: "Mar 2026" },
   { name: "Chidera O.", email: "chi@example.com", phone: "+234 801 111 1111", orders: 3, spend: 320000, joined: "May 2026" },
   { name: "Bakes & Co", email: "ops@bakesco.ng", phone: "+234 802 222 2222", orders: 11, spend: 8400000, joined: "Jan 2026" },
 ];
@@ -36,15 +37,24 @@ const quotes = [
 ];
 
 function Admin() {
+  const { loading } = useProtectedRoute("admin");
   const [section, setSection] = useState<(typeof sections)[number]>("Overview");
   const revenue = orders.reduce((n, o) => n + o.amount, 0);
   const lowStock = products.filter((p) => p.stock <= p.lowStockThreshold);
+
+  if (loading) {
+    return (
+      <div className="container-cany flex min-h-screen items-center justify-center py-12">
+        <p className="text-muted-foreground">Loading admin dashboard...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="container-cany py-12">
       <h1 className="text-4xl font-semibold md:text-5xl">Admin Dashboard</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        Operations view for CANY staff. Connect a backend to make these records live.
+        Operations view for CANY staff. Connect to your Supabase backend to make these records live.
       </p>
 
       <div className="mt-8 flex flex-wrap gap-2">

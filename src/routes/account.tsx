@@ -1,6 +1,9 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { formatNaira } from "@/lib/catalog";
+import { useAuth } from "@/store/auth";
+import { useProtectedRoute } from "@/hooks/use-protected-route";
+import { signOut } from "@/lib/supabase";
 
 export const Route = createFileRoute("/account")({
   head: () => ({
@@ -24,11 +27,39 @@ const orders = [
 ];
 
 function Account() {
+  const navigate = useNavigate();
+  const { user, loading } = useProtectedRoute();
+  const { setUser } = useAuth();
   const [tab, setTab] = useState<(typeof tabs)[number]>("Overview");
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  if (loading) {
+    return (
+      <div className="container-cany flex min-h-screen items-center justify-center py-12">
+        <p className="text-muted-foreground">Loading your account...</p>
+      </div>
+    );
+  }
+
+  const userEmail = user?.email || "User";
+  const userName = user?.user_metadata?.['full_name'] || userEmail.split("@")[0];
+
+  const handleLogout = async () => {
+    setIsLoggingOut(true);
+    try {
+      await signOut();
+      setUser(null);
+      navigate({ to: "/" });
+    } catch (error) {
+      console.error("Logout failed:", error);
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
 
   return (
     <div className="container-cany py-12">
-      <h1 className="text-4xl font-semibold md:text-5xl">Welcome back, Abel</h1>
+      <h1 className="text-4xl font-semibold md:text-5xl">Welcome back, {userName}</h1>
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[14rem_1fr]">
         <nav aria-label="Account sections" className="space-y-1">
@@ -46,7 +77,13 @@ function Account() {
           <Link to="/wishlist" className="block rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-secondary/60">
             Wishlist
           </Link>
-          <button className="block w-full rounded-md px-3 py-2 text-left text-sm text-destructive">Logout</button>
+          <button 
+            onClick={handleLogout}
+            disabled={isLoggingOut}
+            className="block w-full rounded-md px-3 py-2 text-left text-sm text-destructive hover:bg-destructive/10 disabled:opacity-50"
+          >
+            {isLoggingOut ? "Logging out..." : "Logout"}
+          </button>
         </nav>
 
         <div className="rounded-xl border border-border bg-card p-6 shadow-card">
@@ -71,15 +108,15 @@ function Account() {
             </>
           ) : tab === "Account details" ? (
             <dl className="space-y-3 text-sm">
-              <Row label="Name" value="Emeku Abel" />
-              <Row label="Email" value="abel@example.com" />
-              <Row label="Phone" value="+234 800 000 0000" />
+              <Row label="Name" value={user?.user_metadata?.['full_name'] || "Not set"} />
+              <Row label="Email" value={user?.email || "Not set"} />
+              <Row label="Account created" value={new Date(user?.created_at || "").toLocaleDateString()} />
             </dl>
           ) : tab === "Addresses" ? (
             <p className="text-sm text-muted-foreground">12 Bakers Way, Ikeja, Lagos, Nigeria.</p>
           ) : (
             <p className="text-sm text-muted-foreground">
-              Password and security settings become available once accounts are connected to the CANY backend.
+              Password and security settings become available soon.
             </p>
           )}
         </div>
